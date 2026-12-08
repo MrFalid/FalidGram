@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.falidgram.app.databinding.ActivityMainBinding;
+import com.falidgram.app.tg.TgClient;
 import com.falidgram.app.ui.ChatAdapter;
 
 public class MainActivity extends AppCompatActivity {
@@ -35,8 +36,11 @@ public class MainActivity extends AppCompatActivity {
         b.recycler.setLayoutManager(new LinearLayoutManager(this));
         b.recycler.setAdapter(adapter);
 
-        b.fab.setOnClickListener(v ->
-                SnackbarCompat.showShort(v, "FalidGram v" + App.VERSION + " — demo fork"));
+        b.fab.setOnClickListener(v -> {
+            if (App.isApiMode()) sync();
+            else SnackbarCompat.showShort(v, "FalidGram v" + App.VERSION
+                    + " — demo mode, sign in with Telegram API for real chats");
+        });
 
         b.btnMenu.setOnClickListener(v -> showMenu(v));
 
@@ -74,6 +78,28 @@ public class MainActivity extends AppCompatActivity {
             loginLauncher.launch(new Intent(this, LoginActivity.class));
             return;
         }
+        if (!App.isApiMode()) ChatStore.ensureSeeded();
         adapter.submit(ChatStore.all());
+        // При входе через реальный Telegram API сразу подтягиваем настоящие чаты.
+        if (App.isApiMode() && ChatStore.all().isEmpty()) sync();
+    }
+
+    /** getUpdates -> список чатов из настоящего Telegram. */
+    private void sync() {
+        String token = TgClient.loadToken(this);
+        if (token.isEmpty()) {
+            SnackbarCompat.showShort(b.getRoot(), "No API token: sign in again");
+            return;
+        }
+        SnackbarCompat.showShort(b.getRoot(), "Syncing with Telegram…");
+        ChatStore.syncFromTelegram(token, (ok, msg) -> {
+            if (!isFinishing()) {
+                adapter.submit(ChatStore.all());
+                if (!ok) SnackbarCompat.showShort(b.getRoot(), "API error: " + msg);
+                else if ("empty".equals(msg))
+                    SnackbarCompat.showShort(b.getRoot(), R.string.conn_updates_empty);
+                else SnackbarCompat.showShort(b.getRoot(), "Loaded chats from Telegram ✓");
+            }
+        });
     }
 }

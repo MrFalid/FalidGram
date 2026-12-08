@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">FalidGram</string>
 
+    <!-- Реквизиты MTProto-приложения (my.telegram.org) -->
+    <string name="tg_api_id" translatable="false">39503746</string>
+    <string name="tg_api_hash" translatable="false">f0aeb48101ea438b85a7d9643b102f34</string>
+
     <string name="folder_chats">Chats</string>
     <string name="folder_all">All</string>
     <string name="menu_new_group">New Group</string>
@@ -14,8 +18,22 @@
     <string name="send">Send</string>
     <string name="saved_messages">Saved Messages</string>
 
-    <string name="login_title">Sign in by phone number</string>
-    <string name="login_subtitle">Confirm your country and enter your phone number.</string>
+    <string name="login_title">Sign in to FalidGram</string>
+    <string name="login_subtitle">Choose how to connect. FalidGram uses your own Telegram API credentials (api_id 39503746).</string>
+    <string name="login_mode_api">Connect with Telegram API</string>
+    <string name="login_mode_api_note">Real connection to api.telegram.org — paste a bot token from @BotFather</string>
+    <string name="login_mode_demo">Demo mode</string>
+    <string name="login_mode_demo_note">Local UI preview, no network requests</string>
+    <string name="login_token_title">Bot token</string>
+    <string name="login_token_subtitle">Talk to @BotFather in Telegram, press /newbot, then copy the HTTP API token and paste it here.\\nIt is stored only on this device.</string>
+    <string name="login_token_hint">123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11</string>
+    <string name="login_token_checking">Connecting to Telegram…</string>
+    <string name="login_token_ok">Connected as @%1$s</string>
+    <string name="login_token_bad_format">Token format should be digits, colon, then secret</string>
+    <string name="arrow_next">›</string>
+    <string name="back">‹ Back</string>
+    <string name="login_next_btn">CONNECT</string>
+
     <string name="login_phone_hint">Phone number</string>
     <string name="login_next">NEXT</string>
     <string name="login_code_title">Confirmation code</string>
@@ -37,6 +55,17 @@
     <string name="settings_faq">Telegram FAQ</string>
     <string name="settings_version">FalidGram version %1$s</string>
     <string name="settings_logout">Log Out</string>
+    <string name="settings_api_title">API credentials</string>
+    <string name="settings_api_value">api_id %1$d · api_hash %2$s</string>
+    <string name="settings_connection">Connection</string>
+    <string name="conn_api">Telegram API (online)</string>
+    <string name="conn_demo">Demo mode (offline)</string>
+    <string name="conn_refresh">Refresh chats from Telegram</string>
+    <string name="conn_disconnect">Disconnect from Telegram API</string>
+    <string name="conn_connected">Connected as @%1$s</string>
+    <string name="conn_updates_empty">No updates yet: send a message to your bot in Telegram first</string>
+    <string name="conn_sent">Sent via Telegram API</string>
+    <string name="conn_failed">Telegram API error: %1$s</string>
     <string name="logout_confirm">Are you sure you want to log out of FalidGram?</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>

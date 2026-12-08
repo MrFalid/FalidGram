@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.falidgram.app.databinding.ActivityChatBinding;
 import com.falidgram.app.ui.ChatAdapter;
 import com.falidgram.app.ui.MessageAdapter;
+import com.falidgram.app.tg.TgClient;
 
 public class ChatActivity extends AppCompatActivity {
 
@@ -31,7 +32,13 @@ public class ChatActivity extends AppCompatActivity {
         if (c == null) { finish(); return; }
 
         b.title.setText(c.name);
-        if (!c.isGroup && !c.id.equals("saved")) {
+        final boolean real = c.id.startsWith("tg:");
+        if (real) {
+            b.subtitle.setVisibility(android.view.View.VISIBLE);
+            b.subtitle.setText(getString(R.string.conn_api));
+            b.subtitle.setTextColor(
+                    androidx.core.content.ContextCompat.getColor(this, R.color.tg_green));
+        } else if (!c.isGroup && !c.id.equals("saved")) {
             b.subtitle.setVisibility(android.view.View.VISIBLE);
             b.subtitle.setText(c.online ? "online" : "last seen recently");
             int col = androidx.core.content.ContextCompat.getColor(this,
@@ -79,10 +86,32 @@ public class ChatActivity extends AppCompatActivity {
     private void sendCurrent() {
         String text = b.edit.getText().toString().trim();
         if (text.isEmpty()) return;
+        b.edit.setText("");
+
+        if (chatId != null && chatId.startsWith("tg:")) {
+            // РЕАЛЬНАЯ отправка в Telegram через Bot API
+            ChatStore.sendToTelegram(chatId, text, (res, err) -> {
+                if (res != null) {
+                    SnackbarCompat.showShort(b.getRoot(), R.string.conn_sent);
+                    refreshMessages();
+                } else {
+                    SnackbarCompat.showShort(b.getRoot(),
+                            getString(R.string.conn_failed, err));
+                }
+            });
+            return;
+        }
+
+        // Демо-режим: локальное сообщение + автоответ
         ChatStore.sendMessage(chatId, text);
         ChatStore.autoReply(chatId);
-        b.edit.setText("");
-        adapter.submit(ChatStore.get(chatId).messages);
+        refreshMessages();
+    }
+
+    private void refreshMessages() {
+        ChatStore.Chat c = ChatStore.get(chatId);
+        if (c == null) return;
+        adapter.submit(c.messages);
         scrollToEnd();
     }
 
