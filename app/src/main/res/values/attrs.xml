@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="toolbarColor" format="color" />
+    <attr name="toolbarText" format="color" />
+    <attr name="listBackground" format="color" />
+    <attr name="surface" format="color" />
+    <attr name="textPrimary" format="color" />
+    <attr name="textSecondary" format="color" />
+    <attr name="dividerColor" format="color" />
+    <attr name="bubbleIn" format="color" />
+    <attr name="bubbleOut" format="color" />
+    <attr name="bubbleTextOut" format="color" />
+    <attr name="accent" format="color" />
+    <attr name="chatWallpaper" format="color" />
+</resources>
