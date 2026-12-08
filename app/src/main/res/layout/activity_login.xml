@@ -10,13 +10,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:padding="32dp">
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="28dp">
 
         <!-- Логотип FalidGram -->
         <TextView
             android:layout_width="96dp"
             android:layout_height="96dp"
-            android:layout_marginTop="48dp"
             android:background="@drawable/logo_circle"
             android:gravity="center"
             android:text="F"
@@ -27,22 +29,22 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:text="@string/app_name"
             android:textColor="?attr/textPrimary"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
-        <!-- Шаг 1: телефон -->
+        <!-- ШАГ 1: выбор способа подключения -->
         <LinearLayout
-            android:id="@+id/phonePanel"
+            android:id="@+id/modePanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="36dp">
+            android:layout_marginTop="28dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/login_title"
                 android:textColor="?attr/textPrimary"
@@ -50,7 +52,119 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/login_subtitle"
+                android:textColor="?attr/textSecondary"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/btnModeApi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_login_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_mode_api"
+                        android:textColor="?attr/textPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/login_mode_api_note"
+                        android:textColor="?attr/textSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/arrow_next"
+                    android:textColor="?attr/accent"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnModeDemo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_login_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_mode_demo"
+                        android:textColor="?attr/textPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/login_mode_demo_note"
+                        android:textColor="?attr/textSecondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/arrow_next"
+                    android:textColor="?attr/accent"
+                    android:textSize="20sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ШАГ 2A: телефон + код (демо) -->
+        <LinearLayout
+            android:id="@+id/phonePanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="28dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/login_title"
+                android:textColor="?attr/textPrimary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/login_subtitle"
@@ -61,36 +175,39 @@
                 android:id="@+id/editPhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_input"
                 android:hint="@string/login_phone_hint"
+                android:importantForAutofill="no"
                 android:inputType="phone"
+                android:maxLength="18"
+                android:padding="14dp"
                 android:textColor="?attr/textPrimary"
                 android:textColorHint="?attr/textSecondary"
-                android:textSize="17sp"
-                android:importantForAutofill="no" />
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/phoneError"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/login_error_phone"
-                android:textColor="#E53935"
+                android:textColor="@color/tg_red"
                 android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <!-- Шаг 2: код -->
         <LinearLayout
             android:id="@+id/codePanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginTop="36dp">
+            android:layout_marginTop="28dp"
+            android:visibility="gone">
 
             <TextView
                 android:id="@+id/codeTitle"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/login_code_title"
                 android:textColor="?attr/textPrimary"
@@ -99,7 +216,7 @@
 
             <TextView
                 android:id="@+id/codeSubtitle"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:textColor="?attr/textSecondary"
@@ -107,30 +224,35 @@
 
             <EditText
                 android:id="@+id/editCode"
-                android:layout_width="140dp"
+                android:layout_width="150dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_input"
                 android:gravity="center"
                 android:hint="-----"
+                android:importantForAutofill="no"
                 android:inputType="number"
+                android:letterSpacing="0.3"
                 android:maxLength="5"
+                android:padding="14dp"
                 android:textColor="?attr/textPrimary"
                 android:textColorHint="?attr/textSecondary"
-                android:textSize="24sp"
-                android:importantForAutofill="no" />
+                android:textSize="24sp" />
 
             <TextView
                 android:id="@+id/codeError"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/login_error_code"
-                android:textColor="#E53935"
+                android:textColor="@color/tg_red"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/demoNote"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:text="@string/login_demo_note"
@@ -138,6 +260,78 @@
                 android:textSize="12sp"
                 android:textStyle="italic" />
         </LinearLayout>
+
+        <!-- ШАГ 2B: токен бота (реальный API) -->
+        <LinearLayout
+            android:id="@+id/tokenPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="28dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/login_token_title"
+                android:textColor="?attr/textPrimary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/login_token_subtitle"
+                android:textColor="?attr/textSecondary"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/editToken"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_input"
+                android:hint="@string/login_token_hint"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions"
+                android:padding="14dp"
+                android:textColor="?attr/textPrimary"
+                android:textColorHint="?attr/textSecondary"
+                android:textSize="15sp"
+                android:typeface="monospace" />
+
+            <TextView
+                android:id="@+id/tokenError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/tg_red"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/apiCreds"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_login_card"
+                android:lineSpacingExtra="3dp"
+                android:padding="14dp"
+                android:textColor="?attr/textSecondary"
+                android:textSize="12sp"
+                android:typeface="monospace" />
+        </LinearLayout>
+
+        <!-- СТАТУС ПОДКЛЮЧЕНИЯ -->
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="?attr/accent"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <View
             android:layout_width="match_parent"
@@ -149,12 +343,28 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="?attr/accent"
             android:paddingStart="28dp"
             android:paddingEnd="28dp"
             android:text="@string/login_next"
             android:textColor="@android:color/white"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnBackStep"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginTop="14dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="8dp"
+            android:text="@string/back"
+            android:textColor="?attr/accent"
+            android:textSize="14sp"
             android:textStyle="bold"
-            android:backgroundTint="?attr/accent" />
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

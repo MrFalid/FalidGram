@@ -21,4 +21,7 @@
     <color name="night_text_secondary">#8A9BA8</color>
     <color name="night_accent">#5EAFEB</color>
     <color name="ic_launcher_background">#0088CC</color>
+
+    <color name="tg_red">#E53935</color>
+    <color name="tg_green">#4DCD5E</color>
 </resources>

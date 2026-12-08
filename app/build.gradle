@@ -7,16 +7,28 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "org.telegram.messenger"   // официальный API id / signing fingerprint Telegram
+        // applicationId должен совпадать с package_name, который указан при
+        // регистрации приложения на my.telegram.org (иначе Telegram не примет
+        // api_id/api_hash этого приложения).
+        applicationId "com.falidgram.app"
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName "0.0.1"
+        versionCode 2
+        versionName "0.1.0"
+
+        // Реквизиты MTProto-приложения (my.telegram.org -> API development tools)
+        buildConfigField "int", "TG_API_ID", "39503746"
+        buildConfigField "String", "TG_API_HASH", "\"f0aeb48101ea438b85a7d9643b102f34\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix ".falidgramfork" // debug-сборка: отдельное приложение, не конфликтует с Play-версией ТГ
+            // debug-сборка: тот же базовый id, что и у релиза (важно для api_id),
+            // суффикс не используется, чтобы Telegram не отклонял реквизиты приложения.
             manifestPlaceholders = [appLabel: "FalidGram"]
         }
         release {

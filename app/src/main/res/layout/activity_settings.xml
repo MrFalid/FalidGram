@@ -93,6 +93,21 @@
             <include android:id="@+id/rowNotifications" layout="@layout/item_settings_row" />
             <include android:id="@+id/rowAppearance"   layout="@layout/item_settings_row" />
             <View android:layout_width="match_parent" android:layout_height="8dp" />
+
+            <!-- Реальное подключение к Telegram API -->
+            <TextView
+                android:id="@+id/apiInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_login_card"
+                android:lineSpacingExtra="3dp"
+                android:padding="14dp"
+                android:textColor="?attr/textSecondary"
+                android:textSize="12sp"
+                android:typeface="monospace" />
+
+            <include android:id="@+id/rowRefresh"      layout="@layout/item_settings_row" />
+            <include android:id="@+id/rowDisconnect"   layout="@layout/item_settings_row" />
             <include android:id="@+id/rowData"         layout="@layout/item_settings_row" />
             <include android:id="@+id/rowPrivacy"      layout="@layout/item_settings_row" />
             <include android:id="@+id/rowDevices"      layout="@layout/item_settings_row" />

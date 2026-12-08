@@ -1,5 +1,7 @@
 package com.falidgram.app;
 
+import com.falidgram.app.tg.TgClient;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -55,10 +57,20 @@ public class ChatStore {
         return c;
     }
 
-    static {
-        seed();
+    /** true = чаты получены из реального Telegram API (режим MODE_API). */
+    public static boolean live = false;
+
+    private static boolean seeded = false;
+
+    /** Заполнить список демо-чатами (вызывается при входе в demo-режиме). */
+    public static void ensureSeeded() {
+        if (!seeded && ORDER.isEmpty()) {
+            seeded = true;
+            seed();
+        }
     }
 
+    /** Демо-данные (используются, когда вход выполнен в demo-режиме). */
     private static void seed() {
         Chat saved = add(new Chat("saved", "Saved Messages",
                 "Welcome to FalidGram!", "21:37", 0, false, false, true));
@@ -152,6 +164,91 @@ public class ChatStore {
     public static void reset() {
         CHATS.clear();
         ORDER.clear();
+        live = false;
+        seeded = true;
         seed();
+    }
+
+    public static void clearAll() {
+        CHATS.clear();
+        ORDER.clear();
+        live = false;
+    }
+
+    // ================= РЕАЛЬНЫЙ TELEGRAM API (Bot API) =================
+
+    /**
+     * Загружает чаты через getUpdates. Колбэк приходит в main-потоке:
+     * ok=true — список обновлён, иначе message содержит ошибку.
+     */
+    public interface SyncCallback { void onDone(boolean ok, String message); }
+
+    public static void syncFromTelegram(final String token, final SyncCallback cb) {
+        TgClient.callAsync(token, "getUpdates", null, (res, err) -> {
+            if (res == null) { cb.onDone(false, err); return; }
+            try {
+                org.json.JSONArray arr = res.optJSONArray("result");
+                int lastId = 0;
+                java.util.LinkedHashMap<String, Chat> found = new java.util.LinkedHashMap<>();
+                if (arr != null) {
+                    for (int i = 0; i < arr.length(); i++) {
+                        org.json.JSONObject up = arr.optJSONObject(i);
+                        if (up == null) continue;
+                        lastId = Math.max(lastId, up.optInt("update_id"));
+                        org.json.JSONObject m = up.optJSONObject("message");
+                        if (m == null) m = up.optJSONObject("channel_post");
+                        if (m == null) continue;
+                        org.json.JSONObject chat = m.optJSONObject("chat");
+                        if (chat == null) continue;
+
+                        String cid = "tg:" + chat.optLong("id");
+                        Chat c = CHATS.get(cid);
+                        if (c == null) {
+                            String type = chat.optString("type", "private");
+                            String name = chat.optString("title",
+                                    chat.optString("username",
+                                            chat.optString("first_name", "Chat " + chat.optLong("id"))));
+                            c = add(new Chat(cid, name, "", "", 0, false,
+                                    !"private".equals(type), false));
+                        }
+                        String text = m.optString("text", m.optString("caption", "[media]"));
+                        String from = "";
+                        org.json.JSONObject u = m.optJSONObject("from");
+                        if (u != null) from = u.optString("username", u.optString("first_name", ""));
+                        String time = hhmm(m.optLong("date", System.currentTimeMillis() / 1000));
+                        c.messages.add(new Message(false, text, time, c.isGroup ? from : null));
+                        c.lastMessage = text;
+                        c.lastTime = time;
+                        c.unread++;
+                        found.put(cid, c);
+                    }
+                }
+                App.prefs().edit().putInt("tg_offset", lastId).apply();
+                live = !found.isEmpty();
+                cb.onDone(true, found.isEmpty() ? "empty" : String.valueOf(found.size()));
+            } catch (Exception e) {
+                cb.onDone(false, e.getMessage());
+            }
+        });
+    }
+
+    /** Отправка сообщения в реальный чат Telegram (если id начинается с "tg:"). */
+    public static void sendToTelegram(String chatId, String text, TgClient.Callback cb) {
+        if (!chatId.startsWith("tg:")) { cb.onResult(null, "demo chat"); return; }
+        String token = TgClient.loadToken(App.ctx());
+        TgClient.callAsync(token, "sendMessage",
+                "{"chat_id":" + chatId.substring(3) + ","text":" + quote(text) + "}", cb);
+    }
+
+    private static String quote(String s) {
+        return """ + s.replace("\", "\\").replace(""", "\"")
+                .replace("
+", "\n").replace("
+", "") + """;
+    }
+
+    private static String hhmm(long epochSeconds) {
+        return new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US)
+                .format(new java.util.Date(epochSeconds * 1000L));
     }
 }

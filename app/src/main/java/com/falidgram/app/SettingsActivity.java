@@ -13,6 +13,9 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.falidgram.app.databinding.ActivitySettingsBinding;
+import com.falidgram.app.tg.SecurePrefs;
+import com.falidgram.app.tg.TgClient;
+import com.falidgram.app.tg.TgConstants;
 import com.falidgram.app.ui.ChatAdapter;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -26,6 +29,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         b.btnBack.setOnClickListener(v -> finish());
 
+        String token = TgClient.loadToken(this);
         String name = App.userName();
         b.avatar.setText(name.substring(0, 1).toUpperCase());
         GradientDrawable g = new GradientDrawable();
@@ -38,6 +42,12 @@ public class SettingsActivity extends AppCompatActivity {
         b.username.setText("@falid");
         b.version.setText(getString(R.string.settings_version, App.VERSION));
 
+        b.apiInfo.setText("api_id    : " + TgConstants.API_ID
+                + "\napi_hash  : " + TgConstants.API_HASH
+                + "\ntoken     : " + (token.isEmpty() ? "not connected" : SecurePrefs.mask(token))
+                + "\nmode      : " + (App.isApiMode() ? "Telegram API (online)" : "demo (offline)")
+                + "\nendpoint  : https://api.telegram.org");
+
         bindRow(b.rowNotifications, R.string.settings_notifications);
         bindRow(b.rowAppearance, R.string.settings_appearance);
         bindRow(b.rowData, R.string.settings_data);
@@ -45,6 +55,38 @@ public class SettingsActivity extends AppCompatActivity {
         bindRow(b.rowDevices, R.string.settings_devices);
         bindRow(b.rowLanguage, R.string.settings_language);
         bindRow(b.rowFaq, R.string.settings_faq);
+
+        // --- реальное подключение: синхронизация и отключение ---
+        ((TextView) b.rowRefresh.findViewById(R.id.rowTitle)).setText(R.string.conn_refresh);
+        b.rowRefresh.setOnClickListener(v -> {
+            if (token.isEmpty()) {
+                SnackbarCompat.showShort(v, "Not connected to Telegram API");
+                return;
+            }
+            SnackbarCompat.showShort(v, getString(R.string.login_token_checking));
+            ChatStore.syncFromTelegram(token, (ok, msg) -> SnackbarCompat.showShort(
+                    v, ok ? ("Synced ✓ " + ("empty".equals(msg) ? "(no updates yet)" : msg + " chat(s)"))
+                          : getString(R.string.conn_failed, msg)));
+        });
+
+        ((TextView) b.rowDisconnect.findViewById(R.id.rowTitle)).setText(R.string.conn_disconnect);
+        b.rowDisconnect.setOnClickListener(v -> {
+            if (token.isEmpty()) {
+                SnackbarCompat.showShort(v, "Already offline (demo mode)");
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.logout_confirm)
+                    .setPositiveButton(R.string.ok, (d, w) -> {
+                        TgClient.clearToken(this);
+                        App.logout();
+                        Intent i = new Intent(this, MainActivity.class);
+                        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(i);
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        });
 
         b.logout.setOnClickListener(v ->
                 new AlertDialog.Builder(this)
