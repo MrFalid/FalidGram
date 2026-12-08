@@ -1,0 +1,47 @@
+name: Build APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk FalidGram-v${GITHUB_REF_NAME#v}-debug.apk || \
+          cp app/build/outputs/apk/debug/app-debug.apk FalidGram-v0.0.1-debug.apk
+
+      - name: Create / Update Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name == 'refs/heads/main' && 'v0.0.1' || github.ref_name }}
+          name: FalidGram v0.0.1
+          body: |
+            Первый релиз форка Telegram — **FalidGram v0.0.1**.
+            Все как в обычном Telegram, но название FalidGram.
+          files: |
+            FalidGram-*-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Палитра Telegram -->
+    <color name="tg_blue">#0088CC</color>
+    <color name="tg_blue_dark">#006699</color>
+    <color name="bubble_in">#FFFFFF</color>
+    <color name="bubble_out">#EEFFDE</color>
+    <color name="text_primary">#222222</color>
+    <color name="text_secondary">#707579</color>
+    <color name="divider">#E4E4E4</color>
+    <color name="bg_list">#FAFAFA</color>
+    <color name="time_text">#A0A0A0</color>
+    <color name="badge_green">#4DCD5E</color>
+
+    <!-- Ночная тема -->
+    <color name="night_bg">#17212B</color>
+    <color name="night_surface">#242F3C</color>
+    <color name="night_bubble_in">#182533</color>
+    <color name="night_bubble_out">#2B5278</color>
+    <color name="night_text">#FFFFFF</color>
+    <color name="night_text_secondary">#8A9BA8</color>
+    <color name="night_accent">#5EAFEB</color>
+    <color name="ic_launcher_background">#0088CC</color>
+</resources>
