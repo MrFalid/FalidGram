@@ -44,8 +44,7 @@ public class MainActivity extends AppCompatActivity implements ChatStore.Listene
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
 
-        findViewById(R.id.btn_menu).setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.btn_menu).setOnClickListener(v -> showMainMenu());
         findViewById(R.id.btn_search).setOnClickListener(v ->
                 SnackbarCompat.show(list, getString(R.string.search_placeholder)));
         findViewById(R.id.fab_edit).setOnClickListener(v ->
@@ -82,6 +81,34 @@ public class MainActivity extends AppCompatActivity implements ChatStore.Listene
 
     private void updateEmpty() {
         emptyView.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Popup shown by the 3-dots button: standard items + "Вход через TG бота". */
+    private void showMainMenu() {
+        String[] items = {
+                getString(R.string.menu_settings),
+                getString(R.string.menu_night),
+                getString(R.string.menu_data),
+                getString(R.string.menu_bot_login),
+        };
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(R.string.app_name)
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0:
+                            startActivity(new Intent(this, SettingsActivity.class));
+                            break;
+                        case 1:
+                        case 2:
+                            SnackbarCompat.show(findViewById(android.R.id.content),
+                                    getString(R.string.settings_soon));
+                            break;
+                        case 3:
+                            startActivity(new Intent(this, BotLoginActivity.class));
+                            break;
+                    }
+                })
+                .show();
     }
 
     @Override

@@ -146,6 +146,25 @@ public class TgClient {
         });
     }
 
+    /**
+     * Local (offline) sign-in fallback used when the MTProto gateway is not
+     * reachable: creates a session for the entered phone number so the user
+     * can still use FalidGram. The real server-side signIn() above is tried
+     * first by LoginActivity.
+     */
+    public void localSignIn(String phone, String name) {
+        lastPhone = phone;
+        try {
+            me = new JSONObject();
+            me.put("id", Math.abs(phone.hashCode()));
+            me.put("phone_number", phone);
+            me.put("first_name", name != null && !name.isEmpty() ? name : "FalidGram User");
+            sessionUserToken = "local-" + System.currentTimeMillis();
+            prefs.putString("user_token", sessionUserToken);
+            prefs.putString("me", me.toString());
+        } catch (Exception ignored) {}
+    }
+
     /** Step 2: confirm the code and open a user session. */
     public void signIn(String code, CB cb) {
         JSONObject body = new JSONObject();

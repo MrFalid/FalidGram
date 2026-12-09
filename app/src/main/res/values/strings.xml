@@ -35,4 +35,19 @@
     <string name="settings_language">Язык</string>
     <string name="settings_data">Данные и память</string>
     <string name="settings_api_id">api_id</string>
+
+    <!-- 3-dots menu -->
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_night">Ночной режим</string>
+    <string name="menu_data">Данные и память</string>
+    <string name="menu_bot_login">Вход через TG бота</string>
+
+    <!-- Bot login -->
+    <string name="bot_login_title">Вход через TG бота</string>
+    <string name="bot_login_desc">Введите токен вашего Telegram-бота, чтобы войти в FalidGram без номера телефона.</string>
+    <string name="bot_token_hint">Токен (123456:AAE…)</string>
+    <string name="bot_where_token">Где взять токен? — создайте бота у @BotFather командой /newbot</string>
+    <string name="bot_login_button">ВОЙТИ ЧЕРЕЗ БОТА</string>
+    <string name="bot_invalid_token">Некорректный токен</string>
+    <string name="bot_login_error">Ошибка входа через бота</string>
 </resources>

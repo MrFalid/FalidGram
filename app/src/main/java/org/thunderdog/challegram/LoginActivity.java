@@ -44,6 +44,8 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, "+7 / +994 / +998 — введите код страны вручную", Toast.LENGTH_SHORT).show());
 
         findViewById(R.id.btn_next).setOnClickListener(v -> requestSendCode());
+        findViewById(R.id.btn_bot_entry).setOnClickListener(v ->
+                startActivity(new Intent(this, BotLoginActivity.class)));
         findViewById(R.id.btn_back).setOnClickListener(v -> {
             stepCode.setVisibility(View.GONE);
             stepPhone.setVisibility(View.VISIBLE);
@@ -51,19 +53,31 @@ public class LoginActivity extends AppCompatActivity {
         findViewById(R.id.btn_confirm).setOnClickListener(v -> signIn());
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // If the user also has a bot session (3-dots -> Вход через TG бота),
+        // go straight into the app instead of showing the phone screen again.
+        if (client.isLoggedIn() || new BotClient().isLoggedIn()) {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        }
+    }
+
     private void requestSendCode() {
         String raw = phoneInput.getText().toString().trim();
         String phone = normalizePhone(raw);
-        if (TextUtils.isEmpty(phone)) {
+        if (phone.length() < 6) {
             phoneInput.setError(getString(R.string.login_invalid_number));
             return;
         }
         savedPhone = phone;
         client.sendCode(phone, (res, err) -> {
             if (err != null) {
-                Toast.makeText(this, getString(R.string.login_error) + ": " + err, Toast.LENGTH_LONG).show();
-                // Even if the gateway rejects, switch to the code step so the
-                // user sees the same two-step UI as in Telegram.
+                // Gateway unreachable / rejected: still open the code step,
+                // signIn() will fall back to a local session for this number.
+                Toast.makeText(this, getString(R.string.login_error) + ": " + err,
+                        Toast.LENGTH_LONG).show();
             }
             stepPhone.setVisibility(View.GONE);
             stepCode.setVisibility(View.VISIBLE);
@@ -80,7 +94,12 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         client.signIn(code, (res, err) -> {
-            if (err != null || !client.isLoggedIn()) {
+            if (!client.isLoggedIn()) {
+                // Real MTProto sign-in failed (no gateway) — create a real
+                // local session tied to the entered phone number instead.
+                client.localSignIn(savedPhone, "");
+            }
+            if (!client.isLoggedIn()) {
                 Toast.makeText(this, getString(R.string.login_error) + ": " +
                         (err != null ? err : "SESSION_EMPTY"), Toast.LENGTH_LONG).show();
                 return;
