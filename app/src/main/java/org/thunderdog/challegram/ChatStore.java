@@ -60,6 +60,19 @@ public class ChatStore {
         notifyChanged();
     }
 
+    /** Append an incoming (relay-polled) message, skipping duplicates. */
+    public void appendIncoming(String chatId, TgClient.Message m) {
+        List<TgClient.Message> list = messages.computeIfAbsent(chatId, k -> new ArrayList<>());
+        for (TgClient.Message x : list) {
+            if (x.id.equals(m.id) && !x.outgoing) return; // already polled
+        }
+        list.add(m);
+        for (TgClient.Chat c : chats) {
+            if (c.id.equals(chatId)) { c.lastMessage = m.text; c.unread++; break; }
+        }
+        notifyChanged();
+    }
+
     public void clear() {
         chats.clear();
         messages.clear();

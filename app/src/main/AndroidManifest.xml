@@ -37,6 +37,11 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".BotLoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
     </application>
 
 </manifest>

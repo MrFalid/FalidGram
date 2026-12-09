@@ -21,6 +21,16 @@ public class ChatActivity extends AppCompatActivity implements ChatStore.Listene
 
     private String chatId;
     private TgClient client;
+    private BotClient bot;
+    private boolean useBot;
+    private android.os.Handler pollHandler;
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (useBot && bot != null) bot.pollUpdates();
+            pollHandler.postDelayed(this, 3000);
+        }
+    };
     private MessageAdapter adapter;
     private EditText input;
     private RecyclerView list;
@@ -31,6 +41,9 @@ public class ChatActivity extends AppCompatActivity implements ChatStore.Listene
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
         client = new TgClient();
+        bot = new BotClient();
+        useBot = bot.isLoggedIn() && BotClient.RELAY_CHAT_ID.equals(getIntent().getStringExtra(EXTRA_CHAT_ID));
+        pollHandler = new android.os.Handler(android.os.Looper.getMainLooper());
         chatId = getIntent().getStringExtra(EXTRA_CHAT_ID);
         String title = getIntent().getStringExtra(EXTRA_CHAT_TITLE);
 
@@ -80,17 +93,39 @@ public class ChatActivity extends AppCompatActivity implements ChatStore.Listene
         m.date = "";
         ChatStore.get().appendMessage(chatId, m);
         scrollToBottom();
-        client.sendMessage(chatId, text, (res, err) -> {
-            if (err != null) {
-                SnackbarCompat.show(list, getString(R.string.send_failed) + ": " + err);
-            }
-        });
+        if (useBot) {
+            bot.sendMessage(BotClient.RELAY_CHAT_ID, text, bot.botDisplayName(), (res, err) -> {
+                if (err != null) {
+                    SnackbarCompat.show(list, getString(R.string.send_failed) + ": " + err);
+                } else {
+                    bot.pollUpdates(); // pull the relay echo immediately
+                }
+            });
+        } else {
+            client.sendMessage(chatId, text, (res, err) -> {
+                if (err != null) {
+                    SnackbarCompat.show(list, getString(R.string.send_failed) + ": " + err);
+                }
+            });
+        }
     }
 
     private void scrollToBottom() {
         if (adapter.getItemCount() > 0) {
             list.scrollToPosition(adapter.getItemCount() - 1);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (useBot) pollHandler.postDelayed(pollRunnable, 1000);
+    }
+
+    @Override
+    protected void onPause() {
+        pollHandler.removeCallbacks(pollRunnable);
+        super.onPause();
     }
 
     @Override

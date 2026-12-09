@@ -80,6 +80,14 @@ public final class SecurePrefs {
         }
     }
 
+    public void putLong(String key, long value) {
+        sp.edit().putLong(key, value).apply();
+    }
+
+    public long getLong(String key, long def) {
+        return sp.getLong(key, def);
+    }
+
     public void remove(String key) {
         sp.edit().remove(key).remove(IV_PREF + key).apply();
     }
