@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FalidGram</string>
+
+    <string name="login_welcome">Добро пожаловать в FalidGram</string>
+    <string name="login_hint_phone">Введите номер телефона</string>
+    <string name="login_phone_placeholder">+7 999 123-45-67</string>
+    <string name="login_next">ДАЛЬШЕ</string>
+    <string name="login_code_title">Введите код из SMS</string>
+    <string name="login_code_sent_to">Мы отправили код на номер %s</string>
+    <string name="login_code_placeholder">Код</string>
+    <string name="login_confirm">ВОЙТИ</string>
+    <string name="login_back">Назад</string>
+    <string name="login_resend_in">Повторная отправка через %d с.</string>
+    <string name="login_resend_now">Отправить код повторно</string>
+    <string name="login_invalid_number">Некорректный номер телефона</string>
+    <string name="login_invalid_code">Некорректный код</string>
+    <string name="login_error">Ошибка входа</string>
+
+    <string name="chats">Chats</string>
+    <string name="search_placeholder">Поиск</string>
+    <string name="new_chat_placeholder">Новое сообщение</string>
+    <string name="sync_error">Не удалось синхронизировать чаты</string>
+    <string name="empty_chats">Чатов пока нет.\nПотяните вниз, чтобы обновить.</string>
+
+    <string name="attach_placeholder">Вложения скоро появятся</string>
+    <string name="send_failed">Сообщение не отправлено</string>
+    <string name="message_hint">Сообщение</string>
+
+    <string name="settings">Настройки</string>
+    <string name="settings_no_phone">Номер не получен</string>
+    <string name="settings_soon">Скоро будет доступно</string>
+    <string name="settings_logout">Выйти из аккаунта</string>
+    <string name="settings_night">Ночной режим</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_data">Данные и память</string>
+    <string name="settings_api_id">api_id</string>
+</resources>
