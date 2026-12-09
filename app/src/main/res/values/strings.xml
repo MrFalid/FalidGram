@@ -64,6 +64,7 @@
     <string name="conn_disconnect">Disconnect from Telegram API</string>
     <string name="conn_connected">Connected as @%1$s</string>
     <string name="conn_updates_empty">No updates yet: send a message to your bot in Telegram first</string>
+    <string name="conn_loading_history">Loading history from Telegram…</string>
     <string name="conn_sent">Sent via Telegram API</string>
     <string name="conn_failed">Telegram API error: %1$s</string>
     <string name="logout_confirm">Are you sure you want to log out of FalidGram?</string>

@@ -48,17 +48,18 @@ public class SettingsActivity extends AppCompatActivity {
                 + "\nmode      : " + (App.isApiMode() ? "Telegram API (online)" : "demo (offline)")
                 + "\nendpoint  : https://api.telegram.org");
 
-        bindRow(b.rowNotifications, R.string.settings_notifications);
-        bindRow(b.rowAppearance, R.string.settings_appearance);
-        bindRow(b.rowData, R.string.settings_data);
-        bindRow(b.rowPrivacy, R.string.settings_privacy);
-        bindRow(b.rowDevices, R.string.settings_devices);
-        bindRow(b.rowLanguage, R.string.settings_language);
-        bindRow(b.rowFaq, R.string.settings_faq);
+        bindRow(b.rowNotifications.getRoot(), R.string.settings_notifications);
+        bindRow(b.rowAppearance.getRoot(), R.string.settings_appearance);
+        bindRow(b.rowData.getRoot(), R.string.settings_data);
+        bindRow(b.rowPrivacy.getRoot(), R.string.settings_privacy);
+        bindRow(b.rowDevices.getRoot(), R.string.settings_devices);
+        bindRow(b.rowLanguage.getRoot(), R.string.settings_language);
+        bindRow(b.rowFaq.getRoot(), R.string.settings_faq);
 
         // --- реальное подключение: синхронизация и отключение ---
-        ((TextView) b.rowRefresh.findViewById(R.id.rowTitle)).setText(R.string.conn_refresh);
-        b.rowRefresh.setOnClickListener(v -> {
+        View rowRefresh = b.rowRefresh.getRoot();
+        ((TextView) rowRefresh.findViewById(R.id.rowTitle)).setText(R.string.conn_refresh);
+        rowRefresh.setOnClickListener(v -> {
             if (token.isEmpty()) {
                 SnackbarCompat.showShort(v, "Not connected to Telegram API");
                 return;
@@ -69,8 +70,9 @@ public class SettingsActivity extends AppCompatActivity {
                           : getString(R.string.conn_failed, msg)));
         });
 
-        ((TextView) b.rowDisconnect.findViewById(R.id.rowTitle)).setText(R.string.conn_disconnect);
-        b.rowDisconnect.setOnClickListener(v -> {
+        View rowDisconnect = b.rowDisconnect.getRoot();
+        ((TextView) rowDisconnect.findViewById(R.id.rowTitle)).setText(R.string.conn_disconnect);
+        rowDisconnect.setOnClickListener(v -> {
             if (token.isEmpty()) {
                 SnackbarCompat.showShort(v, "Already offline (demo mode)");
                 return;

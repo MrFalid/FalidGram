@@ -32,7 +32,7 @@ public class ChatActivity extends AppCompatActivity {
         if (c == null) { finish(); return; }
 
         b.title.setText(c.name);
-        final boolean real = c.id.startsWith("tg:");
+        final boolean real = ChatStore.isRealChat(c.id);
         if (real) {
             b.subtitle.setVisibility(android.view.View.VISIBLE);
             b.subtitle.setText(getString(R.string.conn_api));
@@ -81,6 +81,17 @@ public class ChatActivity extends AppCompatActivity {
             adapter.submit(c.messages);
             scrollToEnd();
         };
+
+        // Реальный чат: пробуем подтянуть историю (доступно для webhook-ботов)
+        if (real) {
+            SnackbarCompat.showShort(b.getRoot(), getString(R.string.conn_loading_history));
+            ChatStore.fetchTelegramHistory(chatId, (ok, msg) -> {
+                if (ok && !"empty".equals(msg) && !"0".equals(msg)) {
+                    adapter.submit(c.messages);
+                    scrollToEnd();
+                }
+            });
+        }
     }
 
     private void sendCurrent() {
@@ -88,7 +99,7 @@ public class ChatActivity extends AppCompatActivity {
         if (text.isEmpty()) return;
         b.edit.setText("");
 
-        if (chatId != null && chatId.startsWith("tg:")) {
+        if (ChatStore.isRealChat(chatId)) {
             // РЕАЛЬНАЯ отправка в Telegram через Bot API
             ChatStore.sendToTelegram(chatId, text, (res, err) -> {
                 if (res != null) {

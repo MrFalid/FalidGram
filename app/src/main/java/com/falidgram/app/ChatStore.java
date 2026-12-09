@@ -92,12 +92,12 @@ public class ChatStore {
 
         Chat team = add(new Chat("team", "FalidGram Team",
                 "Ilya: v0.0.1 pushing to GitHub", "18:22", 5, false, true, false));
-        team.messages.add(new Message(false, "Dmitry", "Repo created ✅", "17:50", "Dmitry"));
-        team.messages.add(new Message(false, "Ilya", "v0.0.1 pushing to GitHub", "18:22", "Ilya"));
+        team.messages.add(new Message(false, "Repo created ✅", "17:50", "Dmitry"));
+        team.messages.add(new Message(false, "v0.0.1 pushing to GitHub", "18:22", "Ilya"));
 
         Chat design = add(new Chat("design", "Design Channel",
                 "New FalidGram logo — vote now!", "Mon", 1, false, true, false));
-        design.messages.add(new Message(false, "Admin", "New FalidGram logo — vote now! 🔥", "Mon", "Admin"));
+        design.messages.add(new Message(false, "New FalidGram logo — vote now! 🔥", "Mon", "Admin"));
 
         Chat mom = add(new Chat("mom", "Mom ❤️",
                 "Call me when you are free", "Sun", 0, false, false, false));
@@ -107,7 +107,7 @@ public class ChatStore {
 
         Chat support = add(new Chat("support", "Telegram Tips",
                 "Did you know? Pin your favorite chats…", "Sat", 0, false, true, false));
-        support.messages.add(new Message(false, "Tips bot",
+        support.messages.add(new Message(false,
                 "Did you know? You can pin your favorite chats in FalidGram too 😉", "Sat", "Tips bot"));
     }
 
@@ -232,19 +232,68 @@ public class ChatStore {
         });
     }
 
-    /** Отправка сообщения в реальный чат Telegram (если id начинается с "tg:"). */
+    /** Отправка текста в реальный чат Telegram (Bot API sendMessage). */
     public static void sendToTelegram(String chatId, String text, TgClient.Callback cb) {
-        if (!chatId.startsWith("tg:")) { cb.onResult(null, "demo chat"); return; }
+        if (!isRealChat(chatId)) { cb.onResult(null, "demo chat"); return; }
         String token = TgClient.loadToken(App.ctx());
-        TgClient.callAsync(token, "sendMessage",
-                "{"chat_id":" + chatId.substring(3) + ","text":" + quote(text) + "}", cb);
+        if (token.isEmpty()) { cb.onResult(null, "no bot token"); return; }
+        try {
+            org.json.JSONObject body = new org.json.JSONObject();
+            body.put("chat_id", realChatId(chatId));
+            body.put("text", text);
+            TgClient.callAsync(token, "sendMessage", body.toString(), cb);
+        } catch (Exception e) {
+            cb.onResult(null, e.getMessage());
+        }
     }
 
-    private static String quote(String s) {
-        return """ + s.replace("\", "\\").replace(""", "\"")
-                .replace("
-", "\n").replace("
-", "") + """;
+    /** Чтение истории чата через Bot API (работает для webhook-ботов). */
+    public static void fetchTelegramHistory(String chatId, final HistoryCallback cb) {
+        if (!isRealChat(chatId)) { cb.onDone(false, "demo chat"); return; }
+        String token = TgClient.loadToken(App.ctx());
+        if (token.isEmpty()) { cb.onDone(false, "no bot token"); return; }
+        try {
+            org.json.JSONObject body = new org.json.JSONObject();
+            body.put("chat_id", realChatId(chatId));
+            body.put("limit", 100);
+            TgClient.callAsync(token, "getChatHistory", body.toString(), (res, err) -> {
+                if (res == null) { cb.onDone(false, err); return; }
+                Chat c = CHATS.get(chatId);
+                if (c == null) { cb.onDone(true, "empty"); return; }
+                org.json.JSONArray arr = res.optJSONArray("result");
+                int n = 0;
+                if (arr != null) {
+                    for (int i = 0; i < arr.length(); i++) {
+                        org.json.JSONObject m = arr.optJSONObject(i);
+                        if (m == null) continue;
+                        String text = m.optString("text", m.optString("caption", "[media]"));
+                        if (text.isEmpty()) text = "[media]";
+                        org.json.JSONObject from = m.optJSONObject("from");
+                        boolean out = from != null && from.optBoolean("is_bot", false);
+                        String author = from == null ? null
+                                : from.optString("username", from.optString("first_name", ""));
+                        c.messages.add(new Message(out, text, hhmm(m.optLong("date")),
+                                c.isGroup ? author : null));
+                        n++;
+                    }
+                }
+                cb.onDone(true, n == 0 ? "empty" : String.valueOf(n));
+            });
+        } catch (Exception e) {
+            cb.onDone(false, e.getMessage());
+        }
+    }
+
+    public interface HistoryCallback { void onDone(boolean ok, String message); }
+
+    /** true, если это настоящий чат из Telegram (а не демо-чат). */
+    public static boolean isRealChat(String chatId) {
+        return chatId != null && chatId.startsWith("tg:");
+    }
+
+    /** Настоящий chat_id Telegram (число, может быть отрицательным для групп). */
+    public static String realChatId(String chatId) {
+        return isRealChat(chatId) ? chatId.substring(3) : chatId;
     }
 
     private static String hhmm(long epochSeconds) {
