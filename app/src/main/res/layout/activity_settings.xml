@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F1F2F4"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/tg_blue"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/login_back"
+            android:src="@drawable/ic_arrow_back" />
+
+        <TextView
+            style="@style/HeaderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="@string/settings" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/logo_circle" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/profile_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/tg_header_text"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/profile_phone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/tg_secondary_text"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="8dp" />
+
+            <TextView
+                android:id="@+id/row_api_id"
+                style="@style/SettingsRow"
+                android:background="@color/white"
+                android:drawablePadding="20dp"
+                android:text="@string/settings_api_id" />
+
+            <TextView
+                android:id="@+id/row_night"
+                style="@style/SettingsRow"
+                android:layout_marginTop="1dp"
+                android:background="@color/white"
+                android:text="@string/settings_night" />
+
+            <TextView
+                android:id="@+id/row_language"
+                style="@style/SettingsRow"
+                android:layout_marginTop="1dp"
+                android:background="@color/white"
+                android:text="@string/settings_language" />
+
+            <TextView
+                android:id="@+id/row_data"
+                style="@style/SettingsRow"
+                android:layout_marginTop="1dp"
+                android:background="@color/white"
+                android:text="@string/settings_data" />
+
+            <TextView
+                android:id="@+id/row_logout"
+                style="@style/SettingsRow"
+                android:layout_marginTop="1dp"
+                android:background="@color/white"
+                android:text="@string/settings_logout"
+                android:textColor="#E53935" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
