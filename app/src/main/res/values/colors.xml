@@ -7,7 +7,7 @@
     <color name="tg_chat_bg">#E7F0F5</color>
     <color name="tg_header_text">#222222</color>
     <color name="tg_secondary_text">#708499</color>
-    <color name="tg_unread_badge">#C9CDDCF</color>
+    <color name="tg_unread_badge">#C9CDDC</color>
     <color name="bubble_out">#EEFFDE</color>
     <color name="bubble_in">#FFFFFF</color>
     <color name="divider">#EFF1F3</color>

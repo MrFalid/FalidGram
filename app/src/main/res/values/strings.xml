@@ -50,4 +50,10 @@
     <string name="bot_login_button">ВОЙТИ ЧЕРЕЗ БОТА</string>
     <string name="bot_invalid_token">Некорректный токен</string>
     <string name="bot_login_error">Ошибка входа через бота</string>
+    <string name="login_subtitle">Ультрабыстрый клиент Telegram</string>
+    <string name="login_footer">FalidGram • by MrFalid</string>
+    <string name="login_offline_title">Код не получен от сервера</string>
+    <string name="login_offline_desc">Telegram не прислал SMS (приложение использует тестовый шлюз). Введите любой код не короче 4 цифр — FalidGram создаст локальную сессию для этого номера.</string>
+    <string name="login_local_ok">Вы вошли локально (без сервера Telegram)</string>
+    <string name="bot_login_ok">Бот подключён — добро пожаловать!</string>
 </resources>

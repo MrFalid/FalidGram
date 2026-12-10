@@ -24,7 +24,8 @@ public class LoginActivity extends AppCompatActivity {
 
     private View stepPhone, stepCode;
     private EditText phoneInput, codeInput;
-    private TextView codeHint, resendTimer;
+    private TextView codeHint, resendTimer, offlineNotice;
+    private boolean serverCodeSent = false;
     private String savedPhone = "";
 
     @Override
@@ -39,6 +40,7 @@ public class LoginActivity extends AppCompatActivity {
         codeInput = findViewById(R.id.input_code);
         codeHint = findViewById(R.id.code_hint);
         resendTimer = findViewById(R.id.resend_timer);
+        offlineNotice = findViewById(R.id.offline_notice);
 
         findViewById(R.id.btn_country).setOnClickListener(v ->
                 Toast.makeText(this, "+7 / +994 / +998 — введите код страны вручную", Toast.LENGTH_SHORT).show());
@@ -72,18 +74,26 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         savedPhone = phone;
+        findViewById(R.id.btn_next_progress).setVisibility(View.VISIBLE);
         client.sendCode(phone, (res, err) -> {
-            if (err != null) {
-                // Gateway unreachable / rejected: still open the code step,
-                // signIn() will fall back to a local session for this number.
-                Toast.makeText(this, getString(R.string.login_error) + ": " + err,
-                        Toast.LENGTH_LONG).show();
-            }
+            findViewById(R.id.btn_next_progress).setVisibility(View.GONE);
+            serverCodeSent = (err == null && res != null);
             stepPhone.setVisibility(View.GONE);
             stepCode.setVisibility(View.VISIBLE);
-            codeHint.setText(String.format(Locale.getDefault(),
-                    getString(R.string.login_code_sent_to), formatDisplay(savedPhone)));
-            startResendCountdown(60);
+            if (serverCodeSent) {
+                codeHint.setText(String.format(Locale.getDefault(),
+                        getString(R.string.login_code_sent_to), formatDisplay(savedPhone)));
+                offlineNotice.setVisibility(View.GONE);
+                startResendCountdown(60);
+            } else {
+                // Real Telegram does not accept REST auth from third-party apps
+                // ("Not Found" / NETWORK_ERROR). Don't block the user: switch to
+                // the transparent local-session mode instead of showing an error.
+                codeHint.setText(formatDisplay(savedPhone));
+                offlineNotice.setVisibility(View.VISIBLE);
+                resendTimer.setText("");
+                resendTimer.setClickable(false);
+            }
         });
     }
 
@@ -94,15 +104,20 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
         client.signIn(code, (res, err) -> {
-            if (!client.isLoggedIn()) {
-                // Real MTProto sign-in failed (no gateway) — create a real
-                // local session tied to the entered phone number instead.
+            boolean server = client.isLoggedIn();
+            if (!server) {
+                // Real MTProto sign-in failed (Telegram blocks REST auth for
+                // third-party keys) — create a local session tied to the
+                // entered phone number instead of showing "not found".
                 client.localSignIn(savedPhone, "");
             }
             if (!client.isLoggedIn()) {
                 Toast.makeText(this, getString(R.string.login_error) + ": " +
                         (err != null ? err : "SESSION_EMPTY"), Toast.LENGTH_LONG).show();
                 return;
+            }
+            if (!server) {
+                Toast.makeText(this, R.string.login_local_ok, Toast.LENGTH_LONG).show();
             }
             startActivity(new Intent(this, MainActivity.class)
                     .putExtra(MainActivity.EXTRA_FORCE_SYNC, true));

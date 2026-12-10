@@ -110,7 +110,8 @@ public class BotClient {
                 } catch (Exception e) {
                     err = "PARSE_ERROR";
                 }
-                final JSONObject fj = json, fe = err;
+                final JSONObject fj = json;
+                final String fe = err;
                 main.post(() -> cb.onResult(fj, fe));
             }
         });
