@@ -114,7 +114,8 @@ public class TgClient {
                 } catch (Exception e) {
                     err = "PARSE_ERROR: " + trim(text);
                 }
-                final JSONObject fj = json, fe = err;
+                final JSONObject fj = json;
+                final String fe = err;
                 main.post(() -> cb.onResult(fj, fe));
             }
         });
@@ -244,7 +245,11 @@ public class TgClient {
                         c.lastMessage = d.optString("last_message", d.optString("message", ""));
                         list.add(c);
                     }
-                    cb.onResult(new JSONObject().put("chats", list.size()), null);
+                    try {
+                        cb.onResult(new JSONObject().put("chats", list.size()), null);
+                    } catch (Exception ignored) {
+                        cb.onResult(null, null);
+                    }
                     ChatStore.get().replaceAll(list);
                     return;
                 }
